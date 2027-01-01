@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Mon carnet d’orientation · Après la 3ᵉ · M. Weens</title>
+<title>Et après la 3ᵉ ? · Orientation · Collège Jean Rostand de Licques</title>
 <style>
 :root{--navy:#14233b;--burg:#7d2638;--gold:#c69b4b;--paper:#f4ead6;--ink:#29241e;--green:#486a59;--blue:#365f83}
 *{box-sizing:border-box} html{scroll-behavior:smooth}
@@ -265,11 +265,152 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
 #gate #pinBack:disabled{opacity:.5;cursor:progress}
 #gate .pin-intro{display:block;font:500 .9rem/1.45 system-ui,sans-serif;color:#2e524b;margin:0 0 12px}
 #gate .pin-fields input{scroll-margin-block:110px}
+
+/* Et après la 3ᵉ ? — bandeau commun au portail et au carnet. */
+.cap-header,.top{
+ background:linear-gradient(112deg,#0b3836 0%,#115447 60%,#0d403d 100%);
+ color:#fff9e9;border-bottom:3px solid #efbc6a;box-shadow:0 4px 18px #09292530;
+ position:sticky;top:0;z-index:15;isolation:isolate
+}
+.cap-row,#book .nav.cap-row{
+ display:flex;align-items:center;gap:clamp(12px,1.6vw,28px);flex-wrap:nowrap;
+ width:100%;margin:auto;min-height:88px;max-width:1370px;padding:10px clamp(18px,3vw,48px)
+}
+#book .nav.cap-row{max-width:1230px;padding-inline:clamp(14px,2.2vw,43px)}
+.cap-title,.nav a.cap-title{
+ display:flex;align-items:center;gap:12px;flex-shrink:0;text-decoration:none;
+ color:#fff9e9;font:700 clamp(31px,2.7vw,39px)/1.07 Georgia,serif;letter-spacing:-.04em
+}
+.cap-title em{color:#ffda8b;font-weight:700;white-space:nowrap}
+.cap-title small{display:block;color:#e3f2ea;letter-spacing:normal;font:500 .875rem/1.35 var(--sans);margin-top:5px}
+.cap-title b{color:#ffe0a2;font-weight:700}
+.cap-compass{width:66px;height:66px;flex:none}
+.cap-needle{transform-origin:39px 40px;transition:transform .35s ease}
+.cap-title:is(:hover,:focus-visible) .cap-needle{transform:rotate(18deg)}
+.cap-journey{display:block;flex:1 1 0;min-width:0;height:74px;max-width:520px;margin-inline:auto}
+.cap-screen{
+ flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ margin-left:auto;min-width:46px;min-height:46px;padding:10px 16px;border-radius:14px;
+ font:700 1rem/1.25 var(--sans);color:#103e36;background:#fff6de;
+ border:1px solid #fff9ec;box-shadow:0 3px 0 #092f2b88;transition:background .15s
+}
+.cap-screen:hover{background:#ffdf9a}
+.cap-row :focus-visible{outline:3px solid #ffd47c;outline-offset:4px}
+.cap-screen svg{width:21px;height:21px;flex:none}
+.cap-screen .exit-glyph,.cap-screen[data-full] .enter-glyph{display:none}
+.cap-screen[data-full] .exit-glyph{display:block}
+#cap-note:not(:empty){position:fixed;top:10px;right:10px;z-index:60;max-width:min(90vw,400px);background:#fff5da;color:#163d34;padding:12px 18px;border-radius:10px;font:600 1rem/1.45 var(--sans);box-shadow:0 5px 16px #011b2450}
+.cap-tools{display:flex;flex-wrap:wrap;gap:3px 14px;align-items:center;justify-content:flex-end;min-width:0}
+#book:not(.visitor) .cap-tools{max-width:320px}
+.cap-tools #state{max-width:100%;flex:1 0 100%;text-align:right;font-size:.875rem;overflow-wrap:anywhere}
+.cap-tools .link{font-size:.875rem}
+.cap-tools .btn{font-size:.925rem}
+.top #tabs{background:linear-gradient(90deg,transparent,#062e3266 20%,#062e3266 80%,transparent)}
+#book :is(article,section,[id]){scroll-margin-top:calc(var(--cap-bar,145px) + 10px)}
+#book #tabs a[aria-current],#book #tabs a:hover{background:#fff2ce1a;border-color:#ffdc91;color:#ffe4ae}
+@media(max-width:1099px){
+ #book .cap-screen span{display:none}
+ #book .cap-screen{padding:10px}
+ #book .nav.cap-row{gap:12px}
+ #book .cap-title small span{display:none}
+}
+@media(max-width:875px){
+ .cap-title small span{display:none}
+ .cap-row,#book .nav.cap-row{gap:12px;padding:10px 16px;min-height:74px}
+ .cap-compass{width:54px;height:54px}
+ .cap-journey{height:55px}
+ #book .cap-journey{display:none}
+ #book .cap-tools{margin-left:auto}
+ #book .cap-screen{margin-left:0}
+}
+@media(max-width:710px){
+ .cap-title,.nav a.cap-title{gap:8px;font-size:clamp(1.35rem,6.6vw,1.9rem)}
+ .cap-row,#book .nav.cap-row{min-height:66px;gap:6px 12px;padding:8px 13px;flex-wrap:wrap}
+ .cap-compass{width:49px;height:49px}
+ .cap-title small{margin-top:3px}
+ .cap-screen span{display:none}
+ .cap-screen,#book .cap-screen{margin-left:auto;padding:10px}
+ #book .cap-journey{display:block}
+ .cap-journey{height:48px}
+ #book .cap-tools,#book:not(.visitor) .cap-tools{order:5;flex:1 0 100%;justify-content:space-between;max-width:none;gap:4px 7px;border-top:1px solid #b5dcc137;padding-top:6px}
+ .cap-tools #state{flex:1 1 90px;text-align:left;font-size:.8125rem}
+ .cap-tools .link,.cap-tools .btn,#book.visitor .access{font-size:.875rem;padding:8px 9px}
+}
+@media(max-width:505px){
+ .cap-journey,#book .cap-journey{display:none}
+ #book:not(.visitor) .cap-tools #state{flex-basis:100%}
+}
+@media(max-width:359px){
+ .cap-compass{width:40px;height:40px}
+ .cap-row,#book .nav.cap-row{padding-inline:9px;column-gap:5px}
+ .cap-title,.nav a.cap-title{font-size:1.28rem}
+}
+@media(max-height:500px){
+ .cap-header,.top{position:relative}
+ .cap-row,#book .nav.cap-row{min-height:50px;padding-block:5px}
+ .cap-journey,#book .cap-journey,.cap-title small{display:none}
+ .cap-title,.nav a.cap-title{font-size:1.4rem}
+ .cap-compass{height:39px;width:39px}
+ #book :is(article,section,[id]){scroll-margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){.cap-needle{transition:none}}
+@media print{.cap-header,#cap-note{display:none!important}}
+
+/* Navigateurs sans plein écran natif */
+.cap-large .cover,.cap-large .wrap{width:98%;max-width:1540px}
+.cap-large .cover{padding:10px 0}
+.cap-large .cap-row,.cap-large #book .nav.cap-row,.cap-large #tabs{max-width:1580px}
+.cap-large .cap-row,.cap-large #book .nav.cap-row{min-height:56px;padding-block:5px}
+.cap-large .cap-compass{width:45px;height:45px}
+.cap-large .cap-journey{height:50px}
+.cap-large .cap-title small{display:none}
+.cap-large .cap-title,.cap-large .nav a.cap-title{font-size:clamp(1.25rem,5vw,1.8rem)}
+#cap-note:not(:empty){top:auto;bottom:14px;pointer-events:none}
+
+@media(min-width:755px) and (max-width:970px){
+ #tabs{gap:0;padding-inline:8px}
+ #tabs a{font-size:.875rem;padding-inline:.46rem}
+}
 </style>
 </head>
 <body>
+<div role="status" id="cap-note" aria-live="polite"></div>
 <div id="gate">
-  <header class="mast"><a href="https://wweens.github.io/Site-M-Weens/" class="seal"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="21" cy="21" r="17" stroke-width="2"/><path d="M21 0v7m0 28v7M0 21h7m28 0h7M29 10l-5 14-13 8 6-15z" stroke-width="2"/><path d="M29 10L17 17l7 7z" fill="currentColor"/></svg><span>Site de M. Weens<small>Collège Jean Rostand de Licques</small></span></a><span>Après la 3ᵉ</span></header>
+  <header class="cap-header"><div class="cap-row">
+ <a class="cap-title" href="https://wweens.github.io/Site-M-Weens/" target="_blank" rel="noopener noreferrer" title="Accueil de Français / Latin · Nouvel onglet">
+  <svg class="cap-compass" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+   <circle cx="39" cy="40" r="32" fill="#ffffff0d" stroke="#aadac6" stroke-width="1.5"/>
+   <path d="M10 55A33 33 0 0 0 59 66M17 15A33 33 0 0 1 43 7" stroke="#ffd681" stroke-width="3" stroke-linecap="round"/>
+   <path d="M39 12v8m0 40v8M11 40h8m40 0h8M19 20l5 5m30 30 5 5" stroke="#a9d8c8" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="m39 21 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#91d2b5" opacity=".54"/>
+   <g class="cap-needle" stroke-linejoin="round"><path d="M19 60 32 33 59 20 46 47Z" fill="#fff4d7" stroke="#092e32" stroke-width="2.3"/>
+    <path d="M32 33 59 20 46 47Z" fill="#ffb16e"/><path d="m59 20-20 20 7 7Z" fill="#e47754"/><path d="m19 60 20-20 7 7Z" fill="#e9c990"/>
+    <circle cx="39" cy="40" r="4.3" fill="#103f3e" stroke="#ffe0a2" stroke-width="1.7"/></g>
+   <path d="M63 1Q64 10 73 11Q64 12 63 21Q62 12 53 11Q62 10 63 1M9 19l1.5 5 5 1.5-5 1.5L9 32l-1.5-5-5-1.5 5-1.5z" fill="#ffd675"/>
+   <path d="m70 52 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fc9e70"/>
+  </svg>
+  <span>Et après <em>la 3ᵉ&nbsp;?</em><small><b>Orientation</b><span> · Collège Jean Rostand de Licques</span></small></span>
+ </a>
+ <svg class="cap-journey" viewBox="0 0 510 80" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 57Q41 48 59 61T131 48T243 45T381 42T497 58" stroke="#c1ebcc" stroke-opacity=".22"/>
+  <g stroke="#9cdabe" stroke-width="1.6" opacity=".72">
+   <path d="m94 44 29-34 17 20 9-10 22 26m-59-23 8-2 4 5 6-6 4 3M43 32h20c-1-8-7-8-9-5-3-7-12-5-11 5ZM314 22h25c-1-8-7-8-9-5-3-7-15-6-16 5Z"/>
+   <path d="m334 60 7-11-3 1 6-12 6 12-3-1 7 11h-20Zm10 0v5m9-7 11-21 11 21m-11 0v5"/>
+  </g>
+  <path d="M11 65Q42 35 81 52C134 76 212 64 198 30C186 3 163 43 222 55S315 34 326 38C377 63 409 67 456 25" stroke="#ffda91" stroke-dasharray="3 7" stroke-width="2.8"/>
+  <g fill="#ffcc78" stroke="#0a4640" stroke-width="2.8"><circle cx="81" cy="52" r="6"/><circle cx="273" cy="54" r="6"/><circle cx="390" cy="57" r="6"/></g>
+  <g stroke-width="2.4" stroke="#ffe2a5"><path d="M251 40h44M254 34h38M258 20v14m10-14v14m10-14v14m10-14v14M250 16l23-12 23 12Z" fill="#ffe2a5" fill-opacity=".08"/><circle cx="273" cy="11.5" r="1.4" fill="#ffe2a5"/></g>
+  <path d="m445 24 48-17-16 36-9-12-8 7 1-10Z" fill="#fff4ca"/><path d="m461 28 32-21-26 24-7 7Z" fill="#e98459"/><path d="m493 7-26 24 10 12Z" fill="#ffd984"/>
+  <path d="m83 9 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm324 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM234 25l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM483 50l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#ffc47d"/>
+ </svg>
+  <button type="button" class="cap-screen" aria-pressed="false" title="Plein écran" aria-label="Plein écran">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path class="enter-glyph" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+    <path class="exit-glyph" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+   </svg>
+   <span>Plein écran</span>
+  </button>
+ </div></header>
   <main class="cover">
     <div class="paper">
       <div class="jacket">
@@ -319,13 +460,47 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
 </div>
 <div id="book" class="visitor" hidden>
 <header class="top">
-  <div class="nav">
-    <a class="brand" href="https://wweens.github.io/Site-M-Weens/">Site de M. Weens<small>Collège Jean Rostand de Licques</small></a>
+  <div class="nav cap-row">
+ <a class="cap-title" href="https://wweens.github.io/Site-M-Weens/" target="_blank" rel="noopener noreferrer" title="Accueil de Français / Latin · Nouvel onglet">
+  <svg class="cap-compass" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+   <circle cx="39" cy="40" r="32" fill="#ffffff0d" stroke="#aadac6" stroke-width="1.5"/>
+   <path d="M10 55A33 33 0 0 0 59 66M17 15A33 33 0 0 1 43 7" stroke="#ffd681" stroke-width="3" stroke-linecap="round"/>
+   <path d="M39 12v8m0 40v8M11 40h8m40 0h8M19 20l5 5m30 30 5 5" stroke="#a9d8c8" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="m39 21 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#91d2b5" opacity=".54"/>
+   <g class="cap-needle" stroke-linejoin="round"><path d="M19 60 32 33 59 20 46 47Z" fill="#fff4d7" stroke="#092e32" stroke-width="2.3"/>
+    <path d="M32 33 59 20 46 47Z" fill="#ffb16e"/><path d="m59 20-20 20 7 7Z" fill="#e47754"/><path d="m19 60 20-20 7 7Z" fill="#e9c990"/>
+    <circle cx="39" cy="40" r="4.3" fill="#103f3e" stroke="#ffe0a2" stroke-width="1.7"/></g>
+   <path d="M63 1Q64 10 73 11Q64 12 63 21Q62 12 53 11Q62 10 63 1M9 19l1.5 5 5 1.5-5 1.5L9 32l-1.5-5-5-1.5 5-1.5z" fill="#ffd675"/>
+   <path d="m70 52 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fc9e70"/>
+  </svg>
+  <span>Et après <em>la 3ᵉ&nbsp;?</em><small><b>Orientation</b><span> · Collège Jean Rostand de Licques</span></small></span>
+ </a>
+ <svg class="cap-journey" viewBox="0 0 510 80" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 57Q41 48 59 61T131 48T243 45T381 42T497 58" stroke="#c1ebcc" stroke-opacity=".22"/>
+  <g stroke="#9cdabe" stroke-width="1.6" opacity=".72">
+   <path d="m94 44 29-34 17 20 9-10 22 26m-59-23 8-2 4 5 6-6 4 3M43 32h20c-1-8-7-8-9-5-3-7-12-5-11 5ZM314 22h25c-1-8-7-8-9-5-3-7-15-6-16 5Z"/>
+   <path d="m334 60 7-11-3 1 6-12 6 12-3-1 7 11h-20Zm10 0v5m9-7 11-21 11 21m-11 0v5"/>
+  </g>
+  <path d="M11 65Q42 35 81 52C134 76 212 64 198 30C186 3 163 43 222 55S315 34 326 38C377 63 409 67 456 25" stroke="#ffda91" stroke-dasharray="3 7" stroke-width="2.8"/>
+  <g fill="#ffcc78" stroke="#0a4640" stroke-width="2.8"><circle cx="81" cy="52" r="6"/><circle cx="273" cy="54" r="6"/><circle cx="390" cy="57" r="6"/></g>
+  <g stroke-width="2.4" stroke="#ffe2a5"><path d="M251 40h44M254 34h38M258 20v14m10-14v14m10-14v14m10-14v14M250 16l23-12 23 12Z" fill="#ffe2a5" fill-opacity=".08"/><circle cx="273" cy="11.5" r="1.4" fill="#ffe2a5"/></g>
+  <path d="m445 24 48-17-16 36-9-12-8 7 1-10Z" fill="#fff4ca"/><path d="m461 28 32-21-26 24-7 7Z" fill="#e98459"/><path d="m493 7-26 24 10 12Z" fill="#ffd984"/>
+  <path d="m83 9 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm324 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM234 25l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM483 50l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#ffc47d"/>
+ </svg>
+   <div class="cap-tools">
     <span class="open-label" data-public>Accès libre</span>
     <a class="btn access" data-public href="#connexion">Me connecter <span aria-hidden="true">→</span></a>
     <div id="state" role="status"></div>
     <button class="btn" id="save">Enregistrer</button>
     <button id="leave" class="link">Déconnexion</button>
+   </div>
+  <button type="button" class="cap-screen" aria-pressed="false" title="Plein écran" aria-label="Plein écran">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path class="enter-glyph" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+    <path class="exit-glyph" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+   </svg>
+   <span>Plein écran</span>
+  </button>
   </div>
   <nav id="tabs" aria-label="Mon carnet">
     <a href="#informations" data-public>Informations</a><a href="#carnet">Mon projet</a><a href="#recherches">Mes recherches <span id="counter"></span></a><a href="#profil">Qui suis-je ?</a><a href="#voies">Les voies</a><a href="#local">Les établissements</a><a href="#explorer">Ressources</a><a href="#calendrier">Calendrier</a>
@@ -629,6 +804,71 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
 <footer class="footer">M. Weens · Collège Jean Rostand de Licques<span data-private> · Déconnecte-toi avant de quitter l’ordinateur.</span></footer>
 </div>
 <script>
+// Le bandeau dessert aussi le carnet intégré dans le bureau.
+;(()=>{
+ const root=document.documentElement
+ const barre=document.querySelector('#book .top')
+ const boutons=document.querySelectorAll('.cap-screen')
+ const note=document.getElementById('cap-note')
+ const hauteur=()=>{if(barre.offsetHeight)root.style.setProperty('--cap-bar',barre.offsetHeight+'px')}
+ if(window.ResizeObserver)new ResizeObserver(hauteur).observe(barre)
+ else window.addEventListener('resize',hauteur)
+ const actif=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement)
+ let agrandi=false,delai,attente
+ function afficher(){
+  const grand=actif()||agrandi
+  const titre=actif()?'Quitter le plein écran':agrandi?'Réduire':'Plein écran'
+  for(const bouton of boutons){
+   bouton.toggleAttribute('data-full',grand)
+   bouton.title=titre
+   bouton.setAttribute('aria-label',titre)
+   bouton.setAttribute('aria-pressed',String(grand))
+   bouton.querySelector('span').textContent=titre
+  }
+  hauteur()
+ }
+ function message(texte){
+  clearTimeout(delai)
+  note.textContent=texte
+  delai=setTimeout(()=>{note.textContent=''},4000)
+ }
+ function appliquer(ouvert){
+  clearTimeout(attente)
+  agrandi=ouvert
+  root.classList.toggle('cap-large',agrandi)
+  afficher()
+ }
+ function elargir(ouvert){
+  if(espaceEleve&&canalEleve){
+   clearTimeout(attente)
+   attente=setTimeout(()=>message('Rouvre le carnet depuis ton espace pour activer le mode agrandi.'),2000)
+   canalEleve.postMessage({type:'orientation-agrandir',ouvert})
+  }else{
+   appliquer(ouvert)
+   if(ouvert)message('Affichage agrandi dans la fenêtre. Le navigateur conserve ses barres.')
+  }
+ }
+ document.addEventListener('orientation-affichage',e=>appliquer(e.detail===true))
+ window.addEventListener('keydown',e=>{if(agrandi&&e.key==='Escape')elargir(false)})
+ async function basculer(){
+  note.textContent=''
+  clearTimeout(delai)
+  if(agrandi){elargir(false);return}
+  if(actif()){
+   try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+   catch{message('Pour sortir du plein écran, utilise la touche Échap ou le menu du navigateur.')}
+  }else{
+   try{await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)}
+   catch{if(!actif())elargir(true)}
+  }
+  afficher()
+ }
+ for(const bouton of boutons)bouton.addEventListener('click',basculer)
+ for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,afficher)
+ window.addEventListener('pageshow',afficher)
+ afficher()
+})()
+
 "use strict";
 const qs=[
 ["Je préfère apprendre en fabriquant, manipulant ou réalisant quelque chose.","pratique"],
@@ -838,6 +1078,10 @@ function carnetIntegre(ouvrir){
 }
 function avantSortie(enregistrer){
  canalEleve.onmessage=async({data})=>{
+   if(data?.type==='orientation-affichage'){
+     document.dispatchEvent(new CustomEvent('orientation-affichage',{detail:data.ouvert===true}))
+     return
+   }
    if(data?.type!=='sauvegarder')return
    let ok=false
    try{ok=!!(await enregistrer())}catch{}
