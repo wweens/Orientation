@@ -254,6 +254,17 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
  #book.visitor #local section{break-inside:auto}
  #book.visitor #clearQuiz{display:none}
 }
+
+/* Le code initial ouvre la création du code personnel avant tout accès au carnet. */
+#gate .pin-fields{display:block;min-inline-size:0;min-width:0;width:100%;margin:0;padding:0;border:0}
+#gate .pin-fields[hidden],#gate #pinBack[hidden]{display:none!important}
+#gate #pinNext legend{padding:0;font:700 1.24rem/1.3 Georgia,serif;color:#215548}
+#gate #pinNext p{font-size:.94rem;line-height:1.45;margin:7px 0 16px}
+#gate #pinNext input{letter-spacing:.28em}
+#gate #pinBack{display:block;border:none;background:none;padding:9px 5px 5px;color:#245d52;font:650 .94rem/1.4 system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin:6px auto 0}
+#gate #pinBack:disabled{opacity:.5;cursor:progress}
+#gate .pin-intro{display:block;font:500 .9rem/1.45 system-ui,sans-serif;color:#2e524b;margin:0 0 12px}
+#gate .pin-fields input{scroll-margin-block:110px}
 </style>
 </head>
 <body>
@@ -281,15 +292,26 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
         <div class="lic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1110 0v3M12 14v4"/></svg>Espace élève</div>
         <h2>Ouvrir mon carnet</h2>
         <p>Connecte-toi avec <b>LicQuiz</b> pour obtenir des pistes personnalisées, enregistrer tes recherches et les partager avec M. Weens.</p>
+        <fieldset class="pin-fields" id="pinStart">
         <div class="duo">
           <label>Nom<input type="text" id="last" maxlength="60" required autocomplete="off" placeholder="Ton nom"></label>
           <label>Prénom<input type="text" id="first" maxlength="60" required autocomplete="off" placeholder="Ton prénom"></label>
         </div>
         <label>Code personnel à 6 chiffres<input id="pin" type="password" pattern="[0-9]{6}" minlength="6" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="• • • • • •" required></label>
+
+    <small class="pin-intro">Première connexion ou code réinitialisé ? Utilise le code de départ indiqué par M. Weens.</small>
+   </fieldset>
+   <fieldset id="pinNext" class="pin-fields" hidden disabled>
+    <legend>Choisis ton code personnel</legend>
+    <p>Ton nouveau code à six chiffres doit être différent du code de départ. Ce code remplacera le premier pour LicQuiz, ton oral et ton orientation. Garde-le secret.</p>
+    <label>Nouveau code à 6 chiffres<input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" placeholder="••••••" required></label>
+    <label>Confirme ton nouveau code<input id="pinCheck" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" placeholder="••••••" required></label>
+   </fieldset>
         <button class="btn" type="submit" id="connect" disabled>Me connecter <span aria-hidden="true">→</span></button>
+        <button type="button" id="pinBack" hidden>Retour à la connexion</button>
         <div id="warning" role="alert"></div>
         <p class="fine">Retrouve ton carnet sur n’importe quel ordinateur. Ton nom et ta classe apparaîtront après la connexion.</p>
-        <details class="signup"><summary>Première visite sans profil LicQuiz ?</summary><p>Prépare le code de ta classe donné par M. Weens. Si tu fais français et latin avec lui, indique tes deux groupes sur un seul profil. Reviens ici avec ton code personnel.</p><a href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/seances?profil=1" target="_blank" rel="noopener noreferrer">Créer mon profil LicQuiz ↗</a></details>
+        <details class="signup"><summary>Code oublié ou problème de connexion ?</summary><p>Tu peux saisir ton nom et ton prénom avec ou sans accents, majuscules ou traits d’union. Si tu as oublié ton code, demande à M. Weens de le réinitialiser.</p><p>Uniquement si M. Weens t’a demandé de créer un profil, utilise le code de ta classe pour <a href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/seances?profil=1" target="_blank" rel="noopener noreferrer">t’inscrire sur LicQuiz ↗</a>. Si tu suis le français et le latin avec lui, indique les deux groupes sur un seul profil.</p></details>
         <noscript>Active JavaScript pour ouvrir ton carnet.</noscript>
       </form>
     </div>
@@ -900,7 +922,7 @@ function showPage(){
  }
  const tab=guest?requested:Object.hasOwn(captions,requested)?requested:'carnet'
  if(guest&&!el('gate').hidden){
-   el('login').reset();el('pin').value='';el('warning').textContent=''
+   forgetAccess();el('login').reset()
    clearVisitorQuiz()
  }
  goal.classList.toggle('visitor',guest)
@@ -931,7 +953,7 @@ async function request(data){
  try{
    const r=await fetch(central+'/api/orientation',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:c.signal})
    const result=await r.json()
-   if(!r.ok||result.error)throw Object.assign(Error(result.error||'Le carnet est momentanément indisponible.'),{reply:true})
+   if(!r.ok||result.error)throw Object.assign(Error(result.error||'Le carnet est momentanément indisponible.'),{reply:true,status:r.status,activation:r.status===428&&result.activation===true})
    return result
  }catch(err){
    if(err.reply)throw err
@@ -1083,10 +1105,90 @@ async function login(details){
    el('pin').value=''
  }finally{submit.disabled=false;submit.textContent='Me connecter →'}
 }
-el('login').addEventListener('submit',e=>{
- e.preventDefault()
- if(el('connect').disabled)return
- login({action:'login',first:el('first').value.trim(),last:el('last').value.trim(),pin:el('pin').value})
+
+// Aucune donnée d’activation dans l’URL, les cookies ou le stockage du navigateur.
+function installAccess({form,submit,error,first,last,open}){
+ const field=id=>document.getElementById(id);
+ const initial=field('pinStart'),next=field('pinNext'),back=field('pinBack');
+ const pin=field('pin'),fresh=field('pinNew'),repeat=field('pinCheck');
+ const caption=submit.textContent.trim();
+ let pending=null,expiry,epoch=0;
+ function display(){
+   initial.hidden=initial.disabled=!!pending;
+   next.hidden=next.disabled=back.hidden=!pending;
+   back.disabled=submit.disabled=false;
+   submit.textContent=pending?'Valider mon code et continuer':caption;
+ }
+ function forget(){
+   epoch++;
+   clearTimeout(expiry);
+   pending=null;
+   pin.value=fresh.value=repeat.value='';
+   error.textContent='';
+   display();
+ }
+ function invalid(input,message){
+   error.textContent=message;
+   input.focus();
+ }
+ back.onclick=()=>{forget();pin.focus()};
+ window.addEventListener('pagehide',forget);
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(submit.disabled)return;
+   const details=pending?{...pending}:{action:'login',first:first.value.trim(),last:last.value.trim(),pin:pin.value};
+   if(pending){
+     if(!/^[0-9]{6}$/.test(fresh.value))return invalid(fresh,'Le nouveau code doit contenir six chiffres.');
+     if(fresh.value===pending.pin)return invalid(fresh,'Choisis un code différent du code de départ.');
+     if(fresh.value!==repeat.value)return invalid(repeat,'Les deux codes ne correspondent pas. Recommence la confirmation.');
+     details.newPin=fresh.value;
+   }
+   const turn=++epoch;
+   clearTimeout(expiry);
+   submit.disabled=back.disabled=true;
+   initial.disabled=next.disabled=true;
+   error.textContent='';
+   submit.textContent='Ouverture du carnet…';
+   pin.value=fresh.value=repeat.value='';
+   try{
+     if(!crypto.subtle)throw Error('Navigateur incompatible.');
+     const data=await request(details);
+     if(turn!==epoch)return;
+     if(!data.student||!data.token||data.preview)throw Error('Réponse incomplète.');
+     forget();
+     form.reset();
+     submit.disabled=true;
+     try{await open(data)}catch{
+       submit.disabled=false;
+       error.textContent='Impossible d’ouvrir le carnet. Reconnecte-toi avec ton code personnel.';
+     }
+   }catch(e){
+     if(turn!==epoch)return;
+     if(e.activation&&!pending){
+       pending=details;
+       display();
+       fresh.focus();
+       expiry=setTimeout(()=>{
+         if(turn!==epoch)return;
+         forget();
+         error.textContent='Le délai est écoulé. Recommence la connexion.';
+       },180000);
+       return;
+     }
+     const changed=!!pending;
+     forget();
+     if(e.status||e.reply)error.textContent=e.message;
+     else error.textContent='Impossible d’ouvrir le carnet. Vérifie ta connexion et utilise un navigateur récent.';
+     if(changed)error.textContent+=' Reconnecte-toi avec ton nouveau code si le changement a été enregistré.';
+     pin.focus();
+   }
+ });
+ return forget;
+}
+
+const forgetAccess=installAccess({
+ form:el('login'),submit:el('connect'),error:el('warning'),
+ first:el('first'),last:el('last'),open:hydrate
 })
 const ticket=location.hash.match(/^#essai=([a-f0-9]{64})$/)
 if(ticket){
