@@ -194,6 +194,17 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
   #printout h2{break-after:avoid}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.eyebrow{display:block;letter-spacing:normal}
+.signup{margin-top:13px;font:600 .92rem/1.45 var(--sans);color:var(--leaf)}
+#login .signup p{margin:8px 0;color:#464d53;font-weight:400}
+.signup a{text-underline-offset:3px}
+#book .who :is(input[readonly],select){max-width:100%}
+#book .suggestion a{line-height:1.45}
+#book .entry :is(input,textarea){min-width:0}
+#book .entry label{overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:890px){.jacket h1{font-size:clamp(2rem,4.35vw,2.4rem)}}
+@media(max-height:820px) and (min-width:761px){.cover{padding:21px 0 25px}#login{padding-block:29px}.mast{padding-block:12px}.map img{max-height:265px}}
 </style>
 </head>
 <body>
@@ -202,7 +213,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
   <main class="cover">
     <div class="paper">
       <div class="jacket">
-        <p class="eyebrow">Mon carnet</p><h1>d’orientation</h1>
+        <h1><span class="eyebrow">Mon carnet </span>d’orientation</h1>
         <p class="intro">Qu’est-ce qui me plaît ?<br>Où est-ce que je peux l’apprendre ?</p>
         <div class="map" aria-hidden="true">
           <svg width="520" height="290" viewBox="0 0 520 290" fill="none">
@@ -225,6 +236,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
         <button class="btn" type="submit" id="connect" disabled>Me connecter <span aria-hidden="true">→</span></button>
         <div id="warning" role="alert"></div>
         <p class="fine">Ta classe apparaîtra sur la première page. Ton projet et les recherches que tu notes seront visibles par M. Weens.</p>
+        <details class="signup"><summary>Première visite sans profil LicQuiz ?</summary><p>Prépare le code de ta classe donné par M. Weens. Si tu fais français et latin avec lui, indique tes deux groupes sur un seul profil. Reviens ici avec ton code personnel.</p><a href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/seances?profil=1" target="_blank" rel="noopener noreferrer">Créer mon profil LicQuiz ↗</a></details>
         <noscript>Active JavaScript pour ouvrir ton carnet.</noscript>
       </form>
     </div>
@@ -754,6 +766,7 @@ function entry(item){
  const date=node('input',null,'date');date.type='date';date.required=true;date.min='1900-01-01';date.max='2099-12-31';date.value=item.date
  const title=node('input',null,'subject');title.type='text';title.maxLength=200;title.value=item.title;title.placeholder='Ex. portes ouvertes, rencontre, fiche Onisep…'
  const note=node('textarea',null,'memo');note.maxLength=600;note.value=item.note;note.rows=3;note.placeholder='Qu’est-ce qui me plaît ? Que me reste-t-il à vérifier ?'
+ for(const field of [date,title,note])field.autocomplete='off'
  const del=node('button','Supprimer cette recherche','link')
  del.onclick=()=>{
   if((title.value||note.value)&&!confirm('Supprimer cette recherche du carnet ?'))return
@@ -860,7 +873,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&dirty)saveNow()
  if(session&&session.expires<=Date.now())expire()
 })
-window.addEventListener('pageshow',e=>{if(e.persisted&&session){dirty=false;saving=null;location.reload()}})
+window.addEventListener('pageshow',e=>{if(e.persisted){dirty=false;saving=null;location.reload()}})
 window.addEventListener('pagehide',()=>{goal.hidden=true})
 function hydrate(data){
  session=data
