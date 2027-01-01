@@ -814,7 +814,41 @@ function recommend(){
  }
 }
 
-const central='https://je-taime-maman-quiz-lecture.wweens.chatgpt.site'
+// Uniquement dans le lecteur de l’Espace élève. Le canal disparaît avec le document.
+const espaceEleve=window.parent!==window&&new URLSearchParams(location.search).get('espace')==='eleve'
+const origineEleve='https://je-taime-maman-quiz-lecture.wweens.chatgpt.site'
+const projetEleve='orientation'
+let canalEleve
+function carnetIntegre(ouvrir){
+ const canal=new MessageChannel()
+ canalEleve=canal.port1
+ let utilise=false
+ canalEleve.onmessage=async({data})=>{
+   if(utilise||data?.type!=='eleve-session'||data.projet!==projetEleve)return
+   utilise=true
+   try{
+    const s=data.session
+    if(s?.espace!==true||s.preview||!s.student?.firstName||!s.student?.lastName||!s.student?.school||
+      !Number.isSafeInteger(s.expires)||s.expires<=Date.now()||!/^[a-f0-9]{64}$/.test(s.token))throw Error()
+    await ouvrir(s)
+    canalEleve.postMessage({type:'ouvert'})
+   }catch{canalEleve.postMessage({type:'erreur'})}
+ }
+ window.parent.postMessage({type:'eleve-pret',projet:projetEleve},origineEleve,[canal.port2])
+}
+function avantSortie(enregistrer){
+ canalEleve.onmessage=async({data})=>{
+   if(data?.type!=='sauvegarder')return
+   let ok=false
+   try{ok=!!(await enregistrer())}catch{}
+   canalEleve.postMessage({type:'enregistre',ok})
+ }
+}
+function fermerCarnet(){
+ canalEleve.postMessage({type:'ferme'})
+ canalEleve.close()
+}
+const central=origineEleve
 const fields=['division','route','domain','job','training','establishment','area','stage','next',...ids]
 const captions={carnet:'Mon projet d’orientation',recherches:'Mes recherches',profil:'Qui suis-je ?',voies:'Les voies après la 3ᵉ',local:'Les établissements',explorer:'Mes ressources',calendrier:'Mon calendrier'}
 const goal=el('book')
@@ -948,10 +982,10 @@ function showPage(){
  })
 }
 window.addEventListener('hashchange',showPage)
-async function request(data){
+async function request(data,keepalive=false){
  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),18000)
  try{
-   const r=await fetch(central+'/api/orientation',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:c.signal})
+   const r=await fetch(central+'/api/orientation',{keepalive,method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:c.signal})
    const result=await r.json()
    if(!r.ok||result.error)throw Object.assign(Error(result.error||'Le carnet est momentanément indisponible.'),{reply:true,status:r.status,activation:r.status===428&&result.activation===true})
    return result
@@ -966,7 +1000,7 @@ function modified(){
  dirty=true;status('Modifications en cours…')
  clearTimeout(timer);timer=setTimeout(saveNow,900)
 }
-function saveNow(){
+function saveNow(fin=false){
  clearTimeout(timer)
  if(saving)return saving
  if(!session||!dirty){if(session)status(stamp(session.changed));return Promise.resolve(true)}
@@ -979,7 +1013,7 @@ function saveNow(){
     if(invalid){status('Vérifie la date dans Mes recherches.',true);return false}
     dirty=false;status('Enregistrement…')
     try{
-      const data=await request({action:'progress',token:current.token,revision:current.revision,progress:snapshot()})
+      const data=await request({action:'progress',espace:espaceEleve,token:current.token,revision:current.revision,progress:snapshot()},fin===true)
       current.revision=data.revision;current.changed=data.changed;status(stamp(data.changed))
     }catch(err){
       dirty=true;status('Non enregistré. '+err.message,true);return false
@@ -1017,7 +1051,7 @@ document.addEventListener('visibilitychange',()=>{
  if(session&&session.expires<=Date.now())expire()
 })
 window.addEventListener('pageshow',e=>{if(e.persisted){dirty=false;saving=null;location.reload()}})
-window.addEventListener('pagehide',()=>{goal.hidden=true})
+window.addEventListener('pagehide',()=>{if(espaceEleve&&dirty&&session)void saveNow(true);goal.hidden=true})
 function hydrate(data){
  clearVisitorQuiz()
  schools.forEach(addSchoolActions)
@@ -1045,6 +1079,10 @@ function hydrate(data){
  updateRoutes();countEntries();el('login').reset();el('gate').hidden=true
  el('trial').hidden=!data.preview
  if(data.preview)el('leave').textContent='Retour au Bureau'
+ if(espaceEleve){
+   el('leave').textContent='Retour à mon espace'
+   avantSortie(async()=>!session||((await saveNow())&&!dirty))
+ }
  goal.hidden=false;status(stamp(data.changed));showPage()
  if(!select.value){status('Précise ta classe pour commencer.');requestAnimationFrame(()=>select.focus({preventScroll:true}))}
  authenticatedUntil=setTimeout(expire,Math.max(500,data.expires-Date.now()))
@@ -1052,6 +1090,7 @@ function hydrate(data){
 function expire(){
  if(!session)return
  dirty=false;saving=null;session=null;goal.hidden=true
+ if(espaceEleve)return fermerCarnet()
  location.replace(location.pathname+'?session=fin')
 }
 async function leave(reset=false){
@@ -1067,9 +1106,10 @@ async function leave(reset=false){
    }
    const demo=session.preview
    clearTimeout(authenticatedUntil)
-   const result=request({action:'logout',token:session.token}).catch(()=>{})
+   const result=request({action:'logout',espace:espaceEleve,token:session.token}).catch(()=>{})
    dirty=false;saving=null;session=null;goal.hidden=true
    await Promise.race([result,new Promise(r=>setTimeout(r,1500))])
+   if(espaceEleve)return fermerCarnet()
    location.replace(demo?central+'/bureau?vue=orientation':location.pathname+'?deconnexion=1')
  }catch(e){status(e.message,true)}
  finally{locked=false;goal.inert=false}
@@ -1191,7 +1231,11 @@ const forgetAccess=installAccess({
  first:el('first'),last:el('last'),open:hydrate
 })
 const ticket=location.hash.match(/^#essai=([a-f0-9]{64})$/)
-if(ticket){
+if(espaceEleve){
+ el('gate').hidden=true
+ el('connect').disabled=true
+ carnetIntegre(hydrate)
+}else if(ticket){
  history.replaceState(null,'',location.pathname)
  login({action:'preview',ticket:ticket[1]})
 }else{
