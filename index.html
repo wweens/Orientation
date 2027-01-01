@@ -311,7 +311,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:24px 0}textarea{resize:verti
         <button type="button" id="pinBack" hidden>Retour à la connexion</button>
         <div id="warning" role="alert"></div>
         <p class="fine">Retrouve ton carnet sur n’importe quel ordinateur. Ton nom et ta classe apparaîtront après la connexion.</p>
-        <details class="signup"><summary>Code oublié ou problème de connexion ?</summary><p>Tu peux saisir ton nom et ton prénom avec ou sans accents, majuscules ou traits d’union. Si tu as oublié ton code, demande à M. Weens de le réinitialiser.</p><p>Uniquement si M. Weens t’a demandé de créer un profil, utilise le code de ta classe pour <a href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/seances?profil=1" target="_blank" rel="noopener noreferrer">t’inscrire sur LicQuiz ↗</a>. Si tu suis le français et le latin avec lui, indique les deux groupes sur un seul profil.</p></details>
+        <details class="signup"><summary>Code oublié ou problème de connexion ?</summary><p>Tu peux saisir ton nom et ton prénom avec ou sans accents, majuscules ou traits d’union. Si tu as oublié ton code, demande à M. Weens de le réinitialiser.</p><p>Uniquement si M. Weens t’a demandé de créer un profil, utilise le code de ta classe pour <a href="https://licques.wweens.chatgpt.site/seances?profil=1" target="_blank" rel="noopener noreferrer">t’inscrire sur LicQuiz ↗</a>. Si tu suis le français et le latin avec lui, indique les deux groupes sur un seul profil.</p></details>
         <noscript>Active JavaScript pour ouvrir ton carnet.</noscript>
       </form>
     </div>
@@ -816,7 +816,7 @@ function recommend(){
 
 // Uniquement dans le lecteur de l’Espace élève. Le canal disparaît avec le document.
 const espaceEleve=window.parent!==window&&new URLSearchParams(location.search).get('espace')==='eleve'
-const origineEleve='https://je-taime-maman-quiz-lecture.wweens.chatgpt.site'
+const origineEleve='https://licques.wweens.chatgpt.site'
 const projetEleve='orientation'
 let canalEleve
 function carnetIntegre(ouvrir){
